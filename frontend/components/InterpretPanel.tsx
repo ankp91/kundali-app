@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { authFetch } from '@/lib/authFetch'
 import { useLanguage } from './LanguageProvider'
 
 
@@ -11,7 +12,7 @@ interface Props {
 }
 
 async function readStream(url: string, body: object, onChunk: (t: string) => void) {
-  const res = await fetch(url, {
+  const res = await authFetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),

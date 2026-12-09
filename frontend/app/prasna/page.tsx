@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { authFetch } from '@/lib/authFetch'
 import KundaliChart from '@/components/KundaliChart'
 import PlanetTable from '@/components/PlanetTable'
 import { useLanguage } from '@/components/LanguageProvider'
@@ -43,7 +44,7 @@ export default function PrasnaPage() {
     setReadingLoading(true)
     setReading('')
     try {
-      const res = await fetch('/api/interpret-prasna', {
+      const res = await authFetch('/api/interpret-prasna', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: q, chart_data: chartData, language: lang }),

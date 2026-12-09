@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { authFetch } from '@/lib/authFetch'
 import { useLanguage } from './LanguageProvider'
 
 interface TransitPlanet {
@@ -44,7 +45,7 @@ export default function TransitsPanel({ chartData }: { chartData: Record<string,
     if (!transits) return
     setInterpreting(true)
     setInterpretation('')
-    const res = await fetch('/api/interpret-transits', {
+    const res = await authFetch('/api/interpret-transits', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chart_data: chartData, language: lang }),

@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { authFetch } from '@/lib/authFetch'
 import { useRouter } from 'next/navigation'
 import KundaliChart from '@/components/KundaliChart'
 import PlanetTable from '@/components/PlanetTable'
@@ -39,7 +40,7 @@ export default function VarshaphalPage() {
     if (!chart) return
     setInterpreting(true)
     setInterpretation('')
-    const res = await fetch('/api/interpret-varshaphal', {
+    const res = await authFetch('/api/interpret-varshaphal', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chart_data: chart, year: form.year }),

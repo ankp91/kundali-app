@@ -6,7 +6,10 @@ export async function POST(req: NextRequest) {
   const body = await req.json()
   const res = await fetch(`${BACKEND}/api/chat`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: req.headers.get('authorization') || '',
+    },
     body: JSON.stringify(body),
   })
   return new Response(res.body, {

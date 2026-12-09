@@ -4,8 +4,11 @@ export async function POST(req: NextRequest) {
   const body = await req.json()
   const res = await fetch(`${BACKEND}/api/remedies`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: req.headers.get('authorization') || '',
+    },
     body: JSON.stringify(body),
   })
-  return new Response(res.body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+  return new Response(res.body, { status: res.status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
 }

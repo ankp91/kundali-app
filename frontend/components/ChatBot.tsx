@@ -1,6 +1,7 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
 import { useLanguage } from './LanguageProvider'
+import { authFetch } from '@/lib/authFetch'
 
 
 interface Message { role: 'user' | 'assistant'; content: string }
@@ -71,12 +72,22 @@ export default function ChatBot({ chartData }: Props) {
         language: lang,
       }
       if (extraChart) body.extra_chart = extraChart
-      const res = await fetch('/api/chat', {
+      const res = await authFetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       })
-      if (!res.ok) throw new Error('Chat failed')
+      if (!res.ok) {
+        const msg = res.status === 401 ? 'Please sign in again to continue chatting.'
+          : res.status === 402 ? 'You have used your free readings for this month. Upgrade on the Pricing page to continue.'
+          : t.chat.error
+        setMessages(prev => {
+          const updated = [...prev]
+          updated[updated.length - 1] = { role: 'assistant', content: msg }
+          return updated
+        })
+        return
+      }
       const reader = res.body!.getReader()
       const dec = new TextDecoder()
       while (true) {

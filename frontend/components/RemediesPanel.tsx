@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { authFetch } from '@/lib/authFetch'
 import { useLanguage } from './LanguageProvider'
 
 export default function RemediesPanel({ chartData }: { chartData: Record<string, unknown> }) {
@@ -11,7 +12,7 @@ export default function RemediesPanel({ chartData }: { chartData: Record<string,
     setLoading(true)
     setRemedies('')
     try {
-      const res = await fetch('/api/remedies', {
+      const res = await authFetch('/api/remedies', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chart_data: chartData, language: lang }),

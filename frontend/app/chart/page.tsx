@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { authFetch } from '@/lib/authFetch'
 import { useRouter } from 'next/navigation'
 import KundaliChart from '@/components/KundaliChart'
 import PlanetTable from '@/components/PlanetTable'
@@ -213,7 +214,7 @@ export default function ChartPage() {
     setKarmaLoading(true)
     setKarmaError(null)
     try {
-      const res = await fetch('/api/past-life', {
+      const res = await authFetch('/api/past-life', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

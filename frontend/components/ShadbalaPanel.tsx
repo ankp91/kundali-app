@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { authFetch } from '@/lib/authFetch'
 import { useLanguage } from './LanguageProvider'
 
 interface ShadbalaComponent {
@@ -54,7 +55,7 @@ export default function ShadbalaPanel({ chartData }: { chartData: Record<string,
     setLoading(true)
     setInsight('')
     try {
-      const res = await fetch('/api/interpret-shadbala', {
+      const res = await authFetch('/api/interpret-shadbala', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chart_data: chartData, language: lang }),
