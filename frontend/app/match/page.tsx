@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import axios from 'axios'
 import { useLanguage } from '@/components/LanguageProvider'
+import { authHeaders, gateMessage } from '@/lib/authFetch'
 
 
 interface BirthForm {
@@ -103,8 +104,11 @@ export default function MatchPage() {
     if (!result) return
     setAiLoading(true)
     try {
-      const { data } = await axios.post(`/api/match-interpret`, { ...result, language: lang })
+      const { data } = await axios.post(`/api/match-interpret`, { ...result, language: lang }, { headers: await authHeaders() })
       setInterpretation(data.interpretation)
+    } catch (e) {
+      const status = (e as { response?: { status?: number } })?.response?.status ?? 0
+      setInterpretation(gateMessage(status))
     } finally {
       setAiLoading(false)
     }

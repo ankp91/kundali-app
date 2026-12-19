@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { useLanguage } from '@/components/LanguageProvider'
 import { loadChart } from '@/lib/chartStore'
+import { authHeaders, gateMessage } from '@/lib/authFetch'
 
 
 interface Lesson { id: string; title: string; icon: string; description: string }
@@ -35,14 +36,20 @@ export default function LearnPage() {
     setExpandedIdx(idx)
     setLoading(true)
     const chart = loadChart()
-    const { data } = await axios.post(`/api/lessons/explain`, {
-      lesson_id: selected?.id,
-      topic,
-      chart_data: chart,
-      language: lang,
-    })
-    setExplanations(prev => ({ ...prev, [idx]: data.explanation }))
-    setLoading(false)
+    try {
+      const { data } = await axios.post(`/api/lessons/explain`, {
+        lesson_id: selected?.id,
+        topic,
+        chart_data: chart,
+        language: lang,
+      }, { headers: await authHeaders() })
+      setExplanations(prev => ({ ...prev, [idx]: data.explanation }))
+    } catch (e) {
+      const status = (e as { response?: { status?: number } })?.response?.status ?? 0
+      setExplanations(prev => ({ ...prev, [idx]: gateMessage(status) }))
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (

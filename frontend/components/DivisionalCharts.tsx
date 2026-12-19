@@ -3,6 +3,7 @@ import { useState } from 'react'
 import KundaliChart from './KundaliChart'
 import { useLanguage } from './LanguageProvider'
 import { usePersistedState, cacheKey } from '@/lib/usePersistedState'
+import { authFetch, gateMessage } from '@/lib/authFetch'
 
 interface DivHouseData {
   sign: string
@@ -69,7 +70,7 @@ export default function DivisionalCharts({ d9, d10, d7, d12, fullChart, d2, d3, 
       // Strip divisional sub-charts from d1_chart to keep payload small
       const { d9, d10, d7, d12, ...d1Only } = fullChart as Record<string, unknown>
       void d9; void d10; void d7; void d12
-      const res = await fetch('/api/interpret-divisional', {
+      const res = await authFetch('/api/interpret-divisional', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -79,6 +80,7 @@ export default function DivisionalCharts({ d9, d10, d7, d12, fullChart, d2, d3, 
           language: lang,
         }),
       })
+      if (res.status === 401 || res.status === 402) throw new Error(gateMessage(res.status))
       if (!res.ok) {
         const errText = await res.text().catch(() => '')
         throw new Error(`Error ${res.status}: ${errText.slice(0, 200)}`)

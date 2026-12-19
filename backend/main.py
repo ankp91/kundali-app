@@ -226,7 +226,8 @@ def lesson(lesson_id: str):
 
 
 @app.post("/api/lessons/explain")
-def explain(req: LessonExplainRequest):
+def explain(req: LessonExplainRequest, claims: dict = Depends(optional_auth)):
+    _gate(claims)
     try:
         explanation = explain_lesson_topic(req.lesson_id, req.topic, req.chart_data, req.language)
         return {"explanation": explanation}
@@ -235,7 +236,8 @@ def explain(req: LessonExplainRequest):
 
 
 @app.post("/api/interpret-divisional")
-def interpret_divisional(req: DivisionalInterpretRequest):
+def interpret_divisional(req: DivisionalInterpretRequest, claims: dict = Depends(optional_auth)):
+    _gate(claims)
     return StreamingResponse(
         stream_divisional_chart(req.div_type, req.div_data, req.d1_chart, req.language),
         media_type="text/plain; charset=utf-8",
@@ -271,7 +273,8 @@ def panchang(date: str, lat: float, lon: float, tz: str):
 
 
 @app.post("/api/match-interpret")
-def match_interpret(match_data: dict):
+def match_interpret(match_data: dict, claims: dict = Depends(optional_auth)):
+    _gate(claims)
     try:
         language = match_data.pop("language", "en")
         return {"interpretation": interpret_match(match_data, language)}
