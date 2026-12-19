@@ -18,12 +18,22 @@ export default function ChatBot({ chartData }: Props) {
   const [extraChartName, setExtraChartName] = useState('')
   const [uploadingChart, setUploadingChart] = useState(false)
   const [uploadError, setUploadError] = useState('')
+  const [expanded, setExpanded] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
+
+  useEffect(() => {
+    if (!expanded) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setExpanded(false) }
+    document.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
+  }, [expanded])
 
   useEffect(() => {
     setMessages([{ role: 'assistant', content: t.chat.greeting }])
@@ -123,14 +133,24 @@ export default function ChatBot({ chartData }: Props) {
   }
 
   return (
-    <div className="bg-deepblue-900 border border-saffron-700/30 rounded-xl flex flex-col h-96">
-      <div className="border-b border-saffron-700/20 px-4 py-3">
+    <div className={expanded
+      ? 'fixed inset-0 z-50 bg-deepblue-900 flex flex-col'
+      : 'bg-deepblue-900 border border-saffron-700/30 rounded-xl flex flex-col h-96'}>
+      <div className="border-b border-saffron-700/20 px-4 py-3 flex items-center justify-between">
         <h3 className="text-gold-400 font-bold">{t.chat.title}</h3>
+        <button
+          onClick={() => setExpanded(e => !e)}
+          title={expanded ? 'Collapse (Esc)' : 'Expand'}
+          aria-label={expanded ? 'Collapse chat' : 'Expand chat'}
+          className="text-saffron-500 hover:text-gold-400 transition text-lg px-1"
+        >
+          {expanded ? '⤡' : '⤢'}
+        </button>
       </div>
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+      <div className={`flex-1 overflow-y-auto p-4 space-y-3 ${expanded ? 'w-full max-w-4xl mx-auto' : ''}`}>
         {messages.map((m, i) => (
           <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-xs rounded-xl px-4 py-2 text-sm leading-relaxed ${
+            <div className={`${expanded ? 'max-w-[85%] md:max-w-2xl' : 'max-w-xs'} rounded-xl px-4 py-2 text-sm leading-relaxed whitespace-pre-wrap ${
               m.role === 'user'
                 ? 'bg-saffron-700 text-white'
                 : 'bg-deepblue-950 border border-saffron-700/20 text-gray-300'
