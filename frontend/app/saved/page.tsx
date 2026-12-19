@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { saveChart } from '@/lib/chartStore'
 
 interface SavedKundali {
   id: string
@@ -23,7 +24,7 @@ export default function SavedPage() {
   }, [])
 
   const handleLoad = (kundali: SavedKundali) => {
-    sessionStorage.setItem('kundali', JSON.stringify(kundali.chart))
+    saveChart(kundali.chart)
     router.push('/chart')
   }
 

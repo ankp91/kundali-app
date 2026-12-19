@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { authFetch } from '@/lib/authFetch'
 import { useLanguage } from './LanguageProvider'
+import { usePersistedState, cacheKey } from '@/lib/usePersistedState'
 
 interface TransitPlanet {
   sign: string; sign_hindi: string; house: number; degree: number; nakshatra: string; is_retrograde: boolean
@@ -21,7 +22,7 @@ export default function TransitsPanel({ chartData }: { chartData: Record<string,
   const { lang } = useLanguage()
   const [transits, setTransits] = useState<TransitData | null>(null)
   const [loading, setLoading] = useState(false)
-  const [interpretation, setInterpretation] = useState('')
+  const [interpretation, setInterpretation] = usePersistedState(cacheKey(chartData, 'transits', lang), '')
   const [interpreting, setInterpreting] = useState(false)
 
   const fetchTransits = async () => {

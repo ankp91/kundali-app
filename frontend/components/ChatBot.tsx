@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useLanguage } from './LanguageProvider'
 import { authFetch } from '@/lib/authFetch'
+import { usePersistedState, cacheKey } from '@/lib/usePersistedState'
 
 
 interface Message { role: 'user' | 'assistant'; content: string }
@@ -9,7 +10,7 @@ interface Props { chartData: object }
 
 export default function ChatBot({ chartData }: Props) {
   const { t, lang } = useLanguage()
-  const [messages, setMessages] = useState<Message[]>([
+  const [messages, setMessages] = usePersistedState<Message[]>(cacheKey(chartData, 'chat', lang), [
     { role: 'assistant', content: t.chat.greeting }
   ])
   const [input, setInput] = useState('')
@@ -34,10 +35,6 @@ export default function ChatBot({ chartData }: Props) {
     document.body.style.overflow = 'hidden'
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
   }, [expanded])
-
-  useEffect(() => {
-    setMessages([{ role: 'assistant', content: t.chat.greeting }])
-  }, [lang, t.chat.greeting])
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]

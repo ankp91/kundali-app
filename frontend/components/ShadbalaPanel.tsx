@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { authFetch } from '@/lib/authFetch'
 import { useLanguage } from './LanguageProvider'
+import { usePersistedState, cacheKey } from '@/lib/usePersistedState'
 
 interface ShadbalaComponent {
   value: number
@@ -36,7 +37,7 @@ function strengthColor(s: string) {
 export default function ShadbalaPanel({ chartData }: { chartData: Record<string, unknown> }) {
   const { lang } = useLanguage()
   const [selectedPlanet, setSelectedPlanet] = useState<string | null>(null)
-  const [insight, setInsight] = useState('')
+  const [insight, setInsight] = usePersistedState(cacheKey(chartData, 'shadbala', lang), '')
   const [loading, setLoading] = useState(false)
 
   const shadbala = chartData.shadbala as Record<string, ShadbalaEntry> | undefined

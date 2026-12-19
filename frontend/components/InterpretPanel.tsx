@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { authFetch } from '@/lib/authFetch'
 import { useLanguage } from './LanguageProvider'
+import { usePersistedState, cacheKey } from '@/lib/usePersistedState'
 
 
 interface Props {
@@ -31,10 +32,10 @@ async function readStream(url: string, body: object, onChunk: (t: string) => voi
 }
 
 export default function InterpretPanel({ chartData, selectedPlanet, planets }: Props) {
-  const [interpretation, setInterpretation] = useState('')
+  const { t, lang } = useLanguage()
+  const [interpretation, setInterpretation] = usePersistedState(cacheKey(chartData, 'interpret', lang), '')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const { t, lang } = useLanguage()
 
   const fetchFull = async () => {
     setLoading(true)

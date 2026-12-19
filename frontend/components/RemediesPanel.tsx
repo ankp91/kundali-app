@@ -2,10 +2,11 @@
 import { useState } from 'react'
 import { authFetch } from '@/lib/authFetch'
 import { useLanguage } from './LanguageProvider'
+import { usePersistedState, cacheKey } from '@/lib/usePersistedState'
 
 export default function RemediesPanel({ chartData }: { chartData: Record<string, unknown> }) {
   const { lang } = useLanguage()
-  const [remedies, setRemedies] = useState('')
+  const [remedies, setRemedies] = usePersistedState(cacheKey(chartData, 'remedies', lang), '')
   const [loading, setLoading] = useState(false)
 
   const fetchRemedies = async () => {

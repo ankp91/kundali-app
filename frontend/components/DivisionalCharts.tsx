@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import KundaliChart from './KundaliChart'
 import { useLanguage } from './LanguageProvider'
+import { usePersistedState, cacheKey } from '@/lib/usePersistedState'
 
 interface DivHouseData {
   sign: string
@@ -50,7 +51,7 @@ const isApiError = (s: string) =>
 export default function DivisionalCharts({ d9, d10, d7, d12, fullChart, d2, d3, d60 }: Props) {
   const { lang } = useLanguage()
   const data: Record<string, DivisionalData | undefined> = { d9, d10, d7, d12, d2, d3, d60 }
-  const [interpretations, setInterpretations] = useState<Record<string, string>>({})
+  const [interpretations, setInterpretations] = usePersistedState<Record<string, string>>(cacheKey(fullChart, 'divisional', lang), {})
   const [loading, setLoading] = useState<Record<string, boolean>>({})
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
 

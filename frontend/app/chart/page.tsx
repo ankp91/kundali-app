@@ -1,6 +1,8 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { authFetch } from '@/lib/authFetch'
+import { usePersistedState, cacheKey } from '@/lib/usePersistedState'
+import { loadChart } from '@/lib/chartStore'
 import { useRouter } from 'next/navigation'
 import KundaliChart from '@/components/KundaliChart'
 import PlanetTable from '@/components/PlanetTable'
@@ -60,16 +62,16 @@ export default function ChartPage() {
   const [doshaError, setDoshaError] = useState<string | null>(null)
   const [saturnEvents, setSaturnEvents] = useState<SaturnEvent[] | null>(null)
   const [timelineLoading, setTimelineLoading] = useState(false)
-  const [karmaData, setKarmaData] = useState<Record<string, unknown> | null>(null)
   const [karmaLoading, setKarmaLoading] = useState(false)
   const [karmaError, setKarmaError] = useState<string | null>(null)
   const [karmaUpgrade, setKarmaUpgrade] = useState<{ tier: string; count: number; limit: number; month: string } | null>(null)
   const { t, lang } = useLanguage()
+  const [karmaData, setKarmaData] = usePersistedState<Record<string, unknown> | null>(cacheKey(chart, 'karma', lang), null)
 
   useEffect(() => {
-    const stored = sessionStorage.getItem('kundali')
+    const stored = loadChart()
     if (!stored) { router.push('/'); return }
-    setChart(JSON.parse(stored))
+    setChart(stored)
   }, [router])
 
   if (!chart) return (

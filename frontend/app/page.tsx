@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import BirthForm from '@/components/BirthForm'
 import UploadForm from '@/components/UploadForm'
 import { useLanguage } from '@/components/LanguageProvider'
+import { loadChart, saveChart } from '@/lib/chartStore'
 
 const FEATURE_CARDS = [
   { icon: '📅', href: '/panchang' },
@@ -30,6 +31,9 @@ function HomeContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { t } = useLanguage()
+  const [currentChart, setCurrentChart] = useState<Record<string, unknown> | null>(null)
+
+  useEffect(() => { setCurrentChart(loadChart()) }, [])
 
   useEffect(() => {
     const n = searchParams.get('n')
@@ -48,7 +52,7 @@ function HomeContent() {
   }, [searchParams])
 
   const handleChart = (chartData: object) => {
-    sessionStorage.setItem('kundali', JSON.stringify(chartData))
+    saveChart(chartData)
     router.push('/chart')
   }
 
@@ -78,6 +82,20 @@ function HomeContent() {
         <p className="text-saffron-400 text-lg mb-2">{t.home.subtitle}</p>
         <p className="text-gray-400 max-w-lg mx-auto">{t.home.desc}</p>
       </div>
+
+      {currentChart && (
+        <a
+          href="/chart"
+          className="block mb-6 bg-deepblue-900 border border-gold-400/50 rounded-2xl p-5 hover:border-gold-400 transition-all"
+        >
+          <div className="text-gold-400 font-bold">
+            ↩ Continue with {(currentChart.name as string) || 'your'} chart
+          </div>
+          <div className="text-gray-400 text-sm mt-1">
+            Your chart, interpretations and chats are saved — no new credits used.
+          </div>
+        </a>
+      )}
 
       <div className="grid md:grid-cols-2 gap-6 mb-16">
         <button

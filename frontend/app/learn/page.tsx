@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { useLanguage } from '@/components/LanguageProvider'
+import { loadChart } from '@/lib/chartStore'
 
 
 interface Lesson { id: string; title: string; icon: string; description: string }
@@ -33,11 +34,11 @@ export default function LearnPage() {
     if (explanations[idx]) { setExpandedIdx(idx); return }
     setExpandedIdx(idx)
     setLoading(true)
-    const chart = sessionStorage.getItem('kundali')
+    const chart = loadChart()
     const { data } = await axios.post(`/api/lessons/explain`, {
       lesson_id: selected?.id,
       topic,
-      chart_data: chart ? JSON.parse(chart) : null,
+      chart_data: chart,
       language: lang,
     })
     setExplanations(prev => ({ ...prev, [idx]: data.explanation }))
