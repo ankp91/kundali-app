@@ -560,13 +560,13 @@ export default function PanchangPage() {
                   )}
                   <p className="text-saffron-400/50 text-xs mt-1">
                     {p.sunriseLabel} {data.vedic_time.sunrise} · {p.sunsetLabel} {data.vedic_time.sunset}
-                    {' '}· 1 Ghati ≈ {(() => {
+                    {' '}· {p.ghatiApprox} {(() => {
                     const [srH2, srM2] = data.vedic_time.sunrise.split(':').map(Number)
                     const [ssH2, ssM2] = data.vedic_time.sunset.split(':').map(Number)
                     const dMins = (ssH2 * 60 + ssM2) - (srH2 * 60 + srM2)
                     const dur = liveVedic?.isDay ? dMins / 30 : (1440 - dMins) / 30
                     return dur.toFixed(1)
-                  })()} mins {liveVedic?.isDay ? 'today' : 'tonight'}
+                  })()} {p.minsWord} {liveVedic?.isDay ? p.todayWord : p.tonightWord}
                   </p>
                   {/* Tithi details row — like Drik Panchang */}
                   <div className="mt-3 pt-3 border-t border-saffron-700/20 text-sm text-gray-300">
@@ -577,7 +577,7 @@ export default function PanchangPage() {
                     {lang === 'hi' ? data.vara.name_hi : data.vara.name}
                   </div>
                   <div className="text-xs text-gray-500 mt-1">
-                    Nakshatra: {lang === 'hi' ? data.nakshatra.name_hi : data.nakshatra.name} ({lang === 'hi' ? data.nakshatra.name : data.nakshatra.name_hi}) · Yoga: {tv(data.yoga.name, lang)}
+                    {p.nakshatraLabel} {lang === 'hi' ? data.nakshatra.name_hi : data.nakshatra.name} ({lang === 'hi' ? data.nakshatra.name : data.nakshatra.name_hi}) · {p.yogaLabel} {tv(data.yoga.name, lang)}
                   </div>
                   <div className="text-xs text-saffron-400/40 mt-2">
                     {(() => {
@@ -585,7 +585,7 @@ export default function PanchangPage() {
                       const [ssH3, ssM3] = data.vedic_time.sunset.split(':').map(Number)
                       const dMins = (ssH3 * 60 + ssM3) - (srH3 * 60 + srM3)
                       const nMins = 1440 - dMins
-                      return `Ghati length varies by season · day: ${(dMins / 30).toFixed(1)} min · night: ${(nMins / 30).toFixed(1)} min`
+                      return `${p.ghatiVaries} · ${p.dayWord}: ${(dMins / 30).toFixed(1)} ${p.minWord} · ${p.nightWord}: ${(nMins / 30).toFixed(1)} ${p.minWord}`
                     })()}
                   </div>
                 </div>
@@ -596,13 +596,7 @@ export default function PanchangPage() {
                     <h3 className="text-gold-400 font-bold text-sm">{p.understandingVedic}</h3>
                   </div>
                   <div className="divide-y divide-saffron-700/10">
-                    {[
-                      { unit: 'Ghati (घटी)',     value: '= 24 minutes',   desc: 'A day has 60 Ghati from sunrise to sunrise. The traditional Vedic hour.' },
-                      { unit: 'Pala (पल)',        value: '= 24 seconds',   desc: '1 Ghati = 60 Pala. Used for finer time divisions in muhurta.' },
-                      { unit: 'Vipala (विपल)',    value: '= 0.4 seconds',  desc: '1 Pala = 60 Vipala. The most precise standard Vedic time unit.' },
-                      { unit: 'Kashtha',          value: '= 1.6 seconds',  desc: '1 Kashtha = 4 Vipala. Mentioned in ancient texts like Surya Siddhanta.' },
-                      { unit: 'Muhurta',          value: '= 48 minutes',   desc: '1 Muhurta = 2 Ghati. A day has 30 Muhurtas — used for auspicious timing.' },
-                    ].map(({ unit, value, desc }) => (
+                    {(p.vedicUnits as Array<{ unit: string; value: string; desc: string }>).map(({ unit, value, desc }) => (
                       <div key={unit} className="px-4 py-3">
                         <div className="flex items-baseline gap-2 mb-0.5">
                           <span className="text-saffron-400 font-medium text-sm">{unit}</span>
@@ -615,7 +609,7 @@ export default function PanchangPage() {
                 </div>
 
                 <div className="bg-deepblue-900/60 border border-saffron-700/20 rounded-xl p-3 text-xs text-gray-400">
-                  <span className="text-saffron-400 font-medium">{p.vedicNotePrefix}</span> {p.vedicNoteText} Today a {p.ghati} is {(liveVedic?.isDay ?? data.vedic_time.is_day) ? data.vedic_time.ghati_duration_min : data.vedic_time.night_ghati_duration_min} min at your location.
+                  <span className="text-saffron-400 font-medium">{p.vedicNotePrefix}</span> {p.vedicNoteText} {p.noteTodayPre} {p.ghati} {p.noteTodayMid} {(liveVedic?.isDay ?? data.vedic_time.is_day) ? data.vedic_time.ghati_duration_min : data.vedic_time.night_ghati_duration_min} {p.minWord} {p.noteTodayPost}
                 </div>
               </div>
             )}
