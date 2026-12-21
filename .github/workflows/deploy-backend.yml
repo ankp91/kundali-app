@@ -16,6 +16,12 @@ jobs:
 
       - uses: superfly/flyctl-actions/setup-flyctl@master
 
+      - name: Sync Anthropic key to Fly (staged, applied by the deploy below)
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          ANTHROPIC_VISION_API_KEY: ${{ secrets.ANTHROPIC_VISION_API_KEY }}
+        run: flyctl secrets set --stage ANTHROPIC_VISION_API_KEY="$ANTHROPIC_VISION_API_KEY" --app kundali-backend
+
       - name: Deploy to Fly.io
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
