@@ -3,6 +3,7 @@
 !package.json
 !package-lock.json
 !tsconfig.json
+!frontend/public/manifest.json
 
 # Python
 __pycache__/
