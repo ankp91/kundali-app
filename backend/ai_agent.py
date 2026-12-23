@@ -1,6 +1,7 @@
 import anthropic
 import openai
 import os
+import threading
 from typing import Optional
 from datetime import datetime
 
@@ -16,8 +17,28 @@ _openai_key = os.environ.get("OPENAI_API_KEY")
 MODEL = CLAUDE_MODEL
 
 
+_anthropic_client = None
+_openai_client = None
+_client_lock = threading.Lock()
+
+
 def _make_client() -> anthropic.Anthropic:
-    return anthropic.Anthropic(api_key=_anthropic_key, base_url="https://api.anthropic.com")
+    """Shared Anthropic client (thread-safe; avoids building a new connection pool per call)."""
+    global _anthropic_client
+    if _anthropic_client is None:
+        with _client_lock:
+            if _anthropic_client is None:
+                _anthropic_client = anthropic.Anthropic(api_key=_anthropic_key, base_url="https://api.anthropic.com")
+    return _anthropic_client
+
+
+def _get_openai_client():
+    global _openai_client
+    if _openai_client is None:
+        with _client_lock:
+            if _openai_client is None:
+                _openai_client = openai.OpenAI(api_key=_openai_key)
+    return _openai_client
 
 
 def _cached_system(system: str) -> list:
@@ -54,7 +75,7 @@ def _stream_claude(system: str, messages: list, max_tokens: int):
 
 def _stream_openai(system: str, messages: list, max_tokens: int):
     try:
-        client = openai.OpenAI(api_key=_openai_key)
+        client = _get_openai_client()
         oai_messages = [{"role": "system", "content": system}] + messages
         has_content = False
         with client.chat.completions.create(

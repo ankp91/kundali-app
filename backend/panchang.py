@@ -3,7 +3,7 @@ import swisseph as swe
 import pytz
 from datetime import datetime, date as date_cls
 from geopy.geocoders import Nominatim
-from timezonefinder import TimezoneFinder
+from astro import _get_tzf  # shared TimezoneFinder
 
 swe.set_sid_mode(swe.SIDM_LAHIRI)
 
@@ -1235,8 +1235,7 @@ def geocode_place(query: str) -> dict:
     location   = geolocator.geocode(query)
     if not location:
         raise ValueError(f'Could not find: {query}')
-    tf  = TimezoneFinder()
-    tz  = tf.timezone_at(lat=location.latitude, lng=location.longitude) or 'UTC'
+    tz  = _get_tzf().timezone_at(lat=location.latitude, lng=location.longitude) or 'UTC'
     return {
         'name': location.address,
         'lat':  round(location.latitude, 4),

@@ -1,5 +1,6 @@
 import swisseph as swe
 from geopy.geocoders import Nominatim
+import threading
 from timezonefinder import TimezoneFinder
 import pytz
 from datetime import datetime, timedelta
@@ -709,13 +710,26 @@ def _calculate_antardashas(mahadasha_lord: str, mahadasha_start: str, mahadasha_
     return antardashas
 
 
+_tzf = None
+_tzf_lock = threading.Lock()
+
+
+def _get_tzf():
+    """One shared TimezoneFinder (read-only lookups; building one per call wastes memory)."""
+    global _tzf
+    if _tzf is None:
+        with _tzf_lock:
+            if _tzf is None:
+                _tzf = TimezoneFinder()
+    return _tzf
+
+
 def get_coordinates(place: str) -> tuple[float, float, str]:
     geolocator = Nominatim(user_agent="kundali_app")
     location = geolocator.geocode(place)
     if not location:
         raise ValueError(f"Could not find location: {place}")
-    tf = TimezoneFinder()
-    tz_str = tf.timezone_at(lat=location.latitude, lng=location.longitude)
+    tz_str = _get_tzf().timezone_at(lat=location.latitude, lng=location.longitude)
     return location.latitude, location.longitude, tz_str or "UTC"
 
 

@@ -145,9 +145,21 @@ def get_session_status(session_id: str):
     return {"status": "pending"}
 
 
+def _rss_mb():
+    """Resident memory of this process in MB (None if unavailable)."""
+    try:
+        with open("/proc/self/status") as f:
+            for line in f:
+                if line.startswith("VmRSS:"):
+                    return round(int(line.split()[1]) / 1024, 1)
+    except Exception:
+        pass
+    return None
+
+
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "rss_mb": _rss_mb()}
 
 
 @app.post("/api/generate-chart")
