@@ -2,14 +2,15 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useLanguage } from '@/components/LanguageProvider'
 import { tv } from '@/lib/vedic-translations'
+import { horaInfo, chogInfo, HORA_ABOUT, WHEN_GUIDE } from '@/lib/hora-content'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface ChogSlot {
   name: string; nature: string; start: string; end: string
-  active: boolean; overlaps: string[]
+  active: boolean; overlaps: string[]; start_day?: string; end_day?: string
 }
-interface HoraSlot  { hour: number; planet: string; start: string; end: string; active: boolean }
+interface HoraSlot  { hour: number; planet: string; period?: 'day'|'night'; nature?: string; start: string; end: string; start_day?: string; end_day?: string; active: boolean }
 interface VedicTime { ghati: number; pala: number; vipala: number; is_day: boolean; ghati_duration_min: number; night_ghati_duration_min: number; sunrise: string; sunset: string }
 interface Kalam     { start: string; end: string }
 
@@ -84,6 +85,8 @@ const OVERLAP_TITLE: Record<string, string> = {
   vaar_vela:  'Vaar Vela — Weekday-specific inauspicious period',
   kaal_ratri: 'Kaal Ratri — Inauspicious night period for this weekday',
 }
+const rangeLabel = (s: { start: string; end: string; start_day?: string; end_day?: string }) =>
+  `${s.start}${s.start_day ? ', ' + s.start_day : ''} – ${s.end}${s.end_day ? ', ' + s.end_day : ''}`
 const TODAY = new Date().toISOString().slice(0, 10)
 
 // ── Vedic time client-side compute ────────────────────────────────────────────
@@ -126,6 +129,26 @@ function computeLiveVedic(sunrise: string, sunset: string, ghatiDurMin: number, 
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
+
+function WhenGuide({ lang }: { lang: string }) {
+  const g = WHEN_GUIDE[lang === 'hi' ? 'hi' : 'en']
+  return (
+    <div className="bg-deepblue-900 border border-saffron-700/30 rounded-xl p-4 text-xs space-y-3">
+      <h3 className="text-gold-400 font-bold text-sm">{g.title}</h3>
+      <div className="grid sm:grid-cols-2 gap-3">
+        <div>
+          <p className="text-saffron-400 font-medium mb-1">{g.chogTitle}</p>
+          <ul className="list-disc ml-4 space-y-1 text-gray-300">{g.chog.map((t, i) => <li key={i}>{t}</li>)}</ul>
+        </div>
+        <div>
+          <p className="text-saffron-400 font-medium mb-1">{g.horaTitle}</p>
+          <ul className="list-disc ml-4 space-y-1 text-gray-300">{g.hora.map((t, i) => <li key={i}>{t}</li>)}</ul>
+        </div>
+      </div>
+      <p className="text-gray-400">{g.tip}</p>
+    </div>
+  )
+}
 
 export default function PanchangPage() {
   const { t, lang } = useLanguage()
@@ -478,6 +501,7 @@ export default function PanchangPage() {
                               {tv(slot.name, lang)}
                             </span>
                             {slot.active && <span className="text-xs text-gold-400 font-bold">{p.nowIndicator}</span>}
+                            <span className="text-xs text-gray-500 hidden sm:inline">{chogInfo(slot.name, lang)?.meaning}</span>
                             {/* Overlap warnings */}
                             {slot.overlaps?.map(k => (
                               <span
@@ -489,7 +513,7 @@ export default function PanchangPage() {
                               </span>
                             ))}
                           </div>
-                          <span className="text-gray-400 text-xs whitespace-nowrap">{slot.start} – {slot.end}</span>
+                          <span className="text-gray-400 text-xs whitespace-nowrap">{rangeLabel(slot)}</span>
                         </div>
                       ))}
                     </div>
@@ -513,26 +537,102 @@ export default function PanchangPage() {
               </div>
             )}
 
+            {activeTab === 'choghadiya' && (
+              <div className="space-y-4 mt-4">
+                <div className="bg-deepblue-900 border border-saffron-700/30 rounded-xl overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-saffron-700/20">
+                    <h3 className="text-gold-400 font-bold text-sm">{lang === 'hi' ? 'सात चौघड़िया का अर्थ' : 'What each Choghadiya means'}</h3>
+                  </div>
+                  <div className="divide-y divide-saffron-700/10">
+                    {['Amrita','Shubha','Labha','Chara','Roga','Kala','Udvega'].map(n => {
+                      const nat = (data.choghadiya.day.find(x => x.name === n) ?? data.choghadiya.night.find(x => x.name === n))?.nature ?? 'neutral'
+                      return (
+                        <div key={n} className="px-4 py-2.5 text-xs">
+                          <span className={`font-medium px-2 py-0.5 rounded border ${NATURE_STYLE[nat]}`}>{tv(n, lang)}</span>
+                          <span className="text-gray-300 ml-2">{chogInfo(n, lang)?.meaning}</span>
+                          <p className="text-gray-400 mt-1">{chogInfo(n, lang)?.use}</p>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+                <WhenGuide lang={lang} />
+              </div>
+            )}
+
             {/* ── Hora tab ─────────────────────────────────────────────────── */}
             {activeTab === 'hora' && (
               <div className="space-y-4">
                 <div className="bg-deepblue-900/60 border border-saffron-700/20 rounded-xl p-3 text-xs text-gray-400">
                   <span className="font-medium text-saffron-400">{p.tabs.hora}</span> — {p.horaInfo}
                 </div>
-                <div className="bg-deepblue-900 border border-saffron-700/30 rounded-xl overflow-hidden">
-                  <div className="divide-y divide-saffron-700/10">
-                    {data.hora.map((h, i) => (
-                      <div key={i} className={`flex items-center gap-3 px-4 py-2 ${h.active ? 'bg-saffron-600/10' : ''}`}>
-                        <span className="text-gray-500 text-xs w-6">{h.hour}</span>
-                        <span className="text-sm font-bold w-20" style={{ color: PLANET_COLOR[h.planet] || '#aaa' }}>
-                          {tv(h.planet, lang)}
-                        </span>
-                        {h.active && <span className="text-xs text-gold-400 font-bold">{p.nowIndicator}</span>}
-                        <span className="ml-auto text-gray-400 text-xs">{h.start} – {h.end}</span>
+                {(['day', 'night'] as const).map(period => {
+                  const rows = data.hora.filter(h => (h.period ?? (h.hour <= 12 ? 'day' : 'night')) === period)
+                  return (
+                    <div key={period} className="bg-deepblue-900 border border-saffron-700/30 rounded-xl overflow-hidden">
+                      <div className="px-4 py-2.5 border-b border-saffron-700/20">
+                        <h3 className="text-gold-400 font-bold text-sm">
+                          {period === 'day'
+                            ? (lang === 'hi' ? '☀ दिन की होरा' : `☀ ${data.vara.name} Day Hora`)
+                            : (lang === 'hi' ? '🌙 रात की होरा' : '🌙 Night Hora')}
+                          <span className="ml-2 text-gray-500 font-normal text-xs">
+                            {period === 'day' ? `${p.sunriseLabel} ${data.sunrise}` : `${p.sunsetLabel} ${data.sunset}`}
+                          </span>
+                        </h3>
                       </div>
-                    ))}
+                      <div className="divide-y divide-saffron-700/10">
+                        {rows.map((h, i) => {
+                          const info = horaInfo(h.planet, lang)
+                          return (
+                            <div key={i} className={`px-4 py-2.5 ${h.active ? 'bg-saffron-600/10' : ''}`}>
+                              <div className="flex items-center gap-3">
+                                <span className="text-gray-500 text-xs w-5">{h.hour}</span>
+                                <span className="text-sm font-bold" style={{ color: PLANET_COLOR[h.planet] || '#aaa' }}>
+                                  {tv(h.planet, lang)}
+                                </span>
+                                <span className="text-xs text-gray-500">– {info?.quality}</span>
+                                {h.active && <span className="text-xs text-gold-400 font-bold">{p.nowIndicator}</span>}
+                                <span className="ml-auto text-gray-400 text-xs whitespace-nowrap">{rangeLabel(h)}</span>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )
+                })}
+                <p className="text-[11px] text-gray-500 px-1">
+                  {lang === 'hi'
+                    ? 'सभी समय चुने गए स्थान के स्थानीय समय में हैं। आधी रात के बाद के समय के साथ अगली तारीख लिखी है। पंचांग में दिन सूर्योदय से सूर्योदय तक होता है।'
+                    : 'All times are in the local time of the selected place. Hours past midnight show the next date. In Panchang, the day runs from sunrise to the next sunrise.'}
+                </p>
+
+                {/* Planet guide */}
+                <div className="bg-deepblue-900 border border-saffron-700/30 rounded-xl overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-saffron-700/20">
+                    <h3 className="text-gold-400 font-bold text-sm">{lang === 'hi' ? 'सात होराओं का महत्व' : 'Significance of the seven Horas'}</h3>
+                  </div>
+                  <div className="divide-y divide-saffron-700/10">
+                    {['Sun','Venus','Mercury','Moon','Saturn','Jupiter','Mars'].map(pl => {
+                      const info = horaInfo(pl, lang)!
+                      return (
+                        <div key={pl} className="px-4 py-3 text-xs space-y-1">
+                          <p className="font-bold text-sm" style={{ color: PLANET_COLOR[pl] }}>{tv(pl, lang)} <span className="text-gray-500 font-normal">– {info.quality}</span></p>
+                          <p className="text-gray-300"><span className="text-emerald-400">{lang === 'hi' ? 'उपयुक्त: ' : 'Good for: '}</span>{info.best}</p>
+                          <p className="text-gray-400"><span className="text-red-400">{lang === 'hi' ? 'टालें: ' : 'Avoid: '}</span>{info.avoid}</p>
+                          <p className="text-gray-400"><span className="text-saffron-400">{lang === 'hi' ? 'रत्न: ' : 'Gem: '}</span>{info.gem}</p>
+                          <p className="text-gray-500">{info.effective}</p>
+                        </div>
+                      )
+                    })}
                   </div>
                 </div>
+
+                <div className="bg-deepblue-900/60 border border-saffron-700/20 rounded-xl p-4 text-xs text-gray-400 space-y-2">
+                  <h3 className="text-gold-400 font-bold text-sm">{HORA_ABOUT[lang === 'hi' ? 'hi' : 'en'].title}</h3>
+                  {HORA_ABOUT[lang === 'hi' ? 'hi' : 'en'].paras.map((t, i) => <p key={i}>{t}</p>)}
+                </div>
+                <WhenGuide lang={lang} />
               </div>
             )}
 

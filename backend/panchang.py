@@ -484,11 +484,11 @@ def calculate_panchang(date_str: str, lat: float, lon: float, tz_str: str) -> di
     kalams    = _kalam_times(jd_sr, jd_ss, weekday, tz_str)
 
     # Choghadiya
-    day_chog   = _choghadiya(jd_sr,  jd_ss,      weekday, day=True,  tz=tz_str, kalams=kalams)
-    night_chog = _choghadiya(jd_ss,  jd_next_sr, weekday, day=False, tz=tz_str)
+    day_chog   = _choghadiya(jd_sr,  jd_ss,      weekday, day=True,  tz=tz_str, kalams=kalams, base_date=date_str)
+    night_chog = _choghadiya(jd_ss,  jd_next_sr, weekday, day=False, tz=tz_str, base_date=date_str)
 
     # Hora & Vedic time
-    hora       = _hora(jd_sr, weekday, tz_str)
+    hora       = _hora(jd_sr, jd_ss, jd_next_sr, weekday, tz_str, date_str)
     vedic_time = _vedic_time(jd_sr, jd_ss, tz_str)
 
     # Auspicious timings
@@ -596,7 +596,7 @@ def calculate_panchang(date_str: str, lat: float, lon: float, tz_str: str) -> di
 
 
 def _choghadiya(jd_start: float, jd_end: float, weekday: int,
-                day: bool, tz: str, kalams: dict = None) -> list:
+                day: bool, tz: str, kalams: dict = None, base_date: str = None) -> list:
     dur    = (jd_end - jd_start) / 8
     start  = DAY_CHOG_START[weekday] if day else NIGHT_CHOG_START[weekday]
     now_jd = _now_jd()
@@ -625,26 +625,56 @@ def _choghadiya(jd_start: float, jd_end: float, weekday: int,
             'nature':   CHOG_NATURE[name],
             'start':    _fmt(s, tz),
             'end':      _fmt(e, tz),
+            'start_day': _day_label(s, tz, base_date) if base_date else '',
+            'end_day':   _day_label(e, tz, base_date) if base_date else '',
             'active':   s <= now_jd < e,
             'overlaps': overlaps,
         })
     return slots
 
 
-def _hora(jd_sr: float, weekday: int, tz: str) -> list:
+HORA_NATURE = {
+    'Sun': 'neutral', 'Moon': 'good', 'Mars': 'bad', 'Mercury': 'good',
+    'Jupiter': 'very_good', 'Venus': 'very_good', 'Saturn': 'bad',
+}
+
+
+def _day_label(jd: float, tz: str, base_date: str) -> str:
+    """'' if the local date equals base_date, else e.g. 'Dec 24' (slot spills past midnight)."""
+    dt = _jd_to_local(jd, tz)
+    if dt.strftime('%Y-%m-%d') == base_date:
+        return ''
+    return dt.strftime('%b ') + str(dt.day)
+
+
+def _hora(jd_sr: float, jd_ss: float, jd_next_sr: float, weekday: int,
+          tz: str, base_date: str) -> list:
+    """12 day horas (sunrise->sunset) + 12 night horas (sunset->next sunrise),
+    each period split into 12 equal parts (Drik Panchang method). Planets follow
+    the Chaldean order, continuing from day into night."""
     start  = HORA_DAY_START[weekday]
     now_jd = _now_jd()
+    day_dur   = (jd_ss - jd_sr) / 12.0
+    night_dur = (jd_next_sr - jd_ss) / 12.0
     slots  = []
     for i in range(24):
-        s      = jd_sr + i / 24.0
-        e      = jd_sr + (i + 1) / 24.0
+        if i < 12:
+            s, e, period = jd_sr + i * day_dur, jd_sr + (i + 1) * day_dur, 'day'
+        else:
+            s = jd_ss + (i - 12) * night_dur
+            e = jd_ss + (i - 11) * night_dur
+            period = 'night'
         planet = HORA_PLANETS[(start + i) % 7]
         slots.append({
-            'hour':   i + 1,
-            'planet': planet,
-            'start':  _fmt(s, tz),
-            'end':    _fmt(e, tz),
-            'active': s <= now_jd < e,
+            'hour':      i + 1,
+            'planet':    planet,
+            'period':    period,
+            'nature':    HORA_NATURE[planet],
+            'start':     _fmt(s, tz),
+            'end':       _fmt(e, tz),
+            'start_day': _day_label(s, tz, base_date),
+            'end_day':   _day_label(e, tz, base_date),
+            'active':    s <= now_jd < e,
         })
     return slots
 
