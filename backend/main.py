@@ -214,7 +214,7 @@ GOD_EMAILS = {'ankit.purohit2312@gmail.com', 'ankit.purohit@salesforce.com'}
 def _gate(claims):
     """Check usage limit. Raises 402 if over limit, 401 if not logged in."""
     if not claims:
-        raise HTTPException(status_code=401, detail="Login required")
+        raise HTTPException(status_code=401, detail="Please sign in to use AI features.")
     if (claims.get('email') or '').lower() in GOD_EMAILS:
         return
     allowed, info = check_and_increment_usage(claims["uid"])
