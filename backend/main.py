@@ -185,14 +185,14 @@ async def parse_chart(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail=f"Could not parse chart: {e}")
 
 
-GOD_EMAIL = 'ankit.purohit2312@gmail.com'
+GOD_EMAILS = {'ankit.purohit2312@gmail.com', 'ankit.purohit@salesforce.com'}
 
 
 def _gate(claims):
     """Check usage limit. Raises 402 if over limit, 401 if not logged in."""
     if not claims:
         raise HTTPException(status_code=401, detail="Login required")
-    if claims.get('email') == GOD_EMAIL:
+    if (claims.get('email') or '').lower() in GOD_EMAILS:
         return
     allowed, info = check_and_increment_usage(claims["uid"])
     if not allowed:

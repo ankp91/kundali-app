@@ -188,7 +188,7 @@ def interpret_placement(planet: str, sign: str, house: int, chart_context: dict)
 
 def stream_placement(planet: str, sign: str, house: int, chart_context: dict, language: str = 'en'):
     msg = _placement_msg(planet, sign, house, chart_context) + _lang_instruction(language)
-    return _stream_openai(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 2000)
+    return _stream_openai(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 4000)
 
 
 def interpret_full_chart(chart_data: dict) -> str:
@@ -359,7 +359,7 @@ Ascendant: {asc.get('sign')} {asc.get('degree')}°
 
 Apply both Parashari AND Bhrigu Samhita frameworks. For time-sensitive questions, always mention the current Jupiter transit position and whether Jupiter is approaching the Bhrigu Bindu.""" + _lang_instruction(language)
     messages = history + [{"role": "user", "content": message}]
-    return _stream_openai(system, messages, 3000)
+    return _stream_openai(system, messages, 6000)
 
 
 LESSONS = [
@@ -814,7 +814,7 @@ Interpretation focus (cover all of these):
 
 Give a warm, personalised 4-5 paragraph reading. Reference specific planetary placements from the chart above. Blend Parashari structure with Bhrigu karmic depth. About 400 words.""" + _lang_instruction(language)
 
-    return _stream_openai(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 2000)
+    return _stream_openai(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 4000)
 
 
 def stream_varshaphal(chart_data: dict, year: int, language: str = 'en'):
@@ -851,7 +851,7 @@ Provide an annual forecast covering:
 
 Be warm, specific, and reference actual placements. About 500 words.""" + _lang_instruction(language)
 
-    return _stream_openai(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 2500)
+    return _stream_openai(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 5000)
 
 
 def stream_transits(transit_data: dict, chart_data: dict, language: str = 'en'):
@@ -895,7 +895,7 @@ Cover:
 
 Be specific, reference the actual houses and natal placements. About 400 words.""" + _lang_instruction(language)
 
-    return _stream_openai(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 2000)
+    return _stream_openai(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 4000)
 
 
 def stream_remedies(chart_data: dict, language: str = 'en'):
@@ -934,7 +934,7 @@ Also provide:
 
 Be warm and practical. Focus on doable remedies, not elaborate or expensive ones. About 500 words.""" + _lang_instruction(language)
 
-    return _stream_openai(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 2500)
+    return _stream_openai(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 5000)
 
 
 def stream_prasna(question: str, chart_data: dict, language: str = 'en'):
@@ -967,7 +967,7 @@ Apply Prasna Jyotish principles:
 
 Be clear and direct. Give an actual answer, not just analysis. About 300 words.""" + _lang_instruction(language)
 
-    return _stream_openai(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 1500)
+    return _stream_openai(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 3000)
 
 
 def stream_shadbala_insight(shadbala: dict, chart_data: dict, language: str = 'en'):
@@ -998,7 +998,7 @@ Provide:
 
 Be specific, warm, and use plain language alongside Jyotish terms. About 250 words.""" + _lang_instruction(language)
 
-    return _stream_openai(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 1200)
+    return _stream_openai(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 2500)
 
 
 def interpret_match(match_data: dict, language: str = 'en') -> str:

@@ -6,7 +6,7 @@ import { auth, db } from '@/lib/firebase'
 
 export type UserTier = 'free' | 'basic' | 'pro'
 
-const GOD_EMAIL = 'ankit.purohit2312@gmail.com'
+const GOD_EMAILS = ['ankit.purohit2312@gmail.com', 'ankit.purohit@salesforce.com']
 
 interface AuthUser {
   uid:    string
@@ -42,14 +42,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             })
           }
           const data = snap.exists() ? snap.data() : { tier: 'free' }
-          setUser({ uid: firebaseUser.uid, email: firebaseUser.email!, tier: data.tier || 'free', isGod: firebaseUser.email === GOD_EMAIL })
+          setUser({ uid: firebaseUser.uid, email: firebaseUser.email!, tier: data.tier || 'free', isGod: GOD_EMAILS.includes((firebaseUser.email || '').toLowerCase()) })
         } else {
           setUser(null)
         }
       } catch {
         // Firestore unavailable — still mark user as authenticated with free tier
         if (firebaseUser) {
-          setUser({ uid: firebaseUser.uid, email: firebaseUser.email!, tier: 'free', isGod: firebaseUser.email === GOD_EMAIL })
+          setUser({ uid: firebaseUser.uid, email: firebaseUser.email!, tier: 'free', isGod: GOD_EMAILS.includes((firebaseUser.email || '').toLowerCase()) })
         } else {
           setUser(null)
         }
