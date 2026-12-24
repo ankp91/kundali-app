@@ -6,7 +6,10 @@ from typing import Optional
 from datetime import datetime
 
 # Claude — used only for full chart interpretation (premium quality)
-CLAUDE_MODEL = "claude-sonnet-4-6"
+CLAUDE_MODEL = "claude-sonnet-5-5"
+# Sonnet 5.5 defaults to adaptive thinking (billed + counts toward max_tokens); switch it off so
+# all of max_tokens goes to the visible reply and cost stays the same as 4.6.
+_NO_THINKING = {"type": "between_tools"}
 _anthropic_key = os.environ.get("ANTHROPIC_VISION_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")
 
 # GPT-4o-mini — used for chat, placement, divisional (cheap, no rate limits)
@@ -47,7 +50,8 @@ def _cached_system(system: str) -> list:
 
 def _call_claude(system: str, messages: list, max_tokens: int) -> str:
     resp = _make_client().messages.create(
-        model=MODEL, max_tokens=max_tokens, system=_cached_system(system), messages=messages
+        model=MODEL, max_tokens=max_tokens, system=_cached_system(system), messages=messages,
+        thinking=_NO_THINKING,
     )
     return next((block.text for block in resp.content if getattr(block, 'type', '') == 'text'), '')
 
@@ -61,7 +65,8 @@ def _lang_instruction(language: str) -> str:
 def _stream_claude(system: str, messages: list, max_tokens: int):
     try:
         with _make_client().messages.stream(
-            model=MODEL, max_tokens=max_tokens, system=_cached_system(system), messages=messages
+            model=MODEL, max_tokens=max_tokens, system=_cached_system(system), messages=messages,
+            thinking=_NO_THINKING,
         ) as stream:
             has_content = False
             for chunk in stream.text_stream:
@@ -178,7 +183,7 @@ Give a 3-4 paragraph interpretation covering:
 
 
 def interpret_placement(planet: str, sign: str, house: int, chart_context: dict) -> str:
-    return _call_claude(SYSTEM_INTERPRET, [{"role": "user", "content": _placement_msg(planet, sign, house, chart_context)}], 1500)
+    return _call_claude(SYSTEM_INTERPRET, [{"role": "user", "content": _placement_msg(planet, sign, house, chart_context)}], 4000)
 
 
 def stream_placement(planet: str, sign: str, house: int, chart_context: dict, language: str = 'en'):
@@ -232,7 +237,7 @@ Cover:
 
 Be warm, constructive and insightful. About 600 words."""
 
-    return _call_claude(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 2000)
+    return _call_claude(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 4000)
 
 
 def stream_full_chart(chart_data: dict, language: str = 'en'):
@@ -272,7 +277,7 @@ Cover:
 6. Bhrigu Bindu — which house/sign it falls in and when Jupiter will next transit it
 
 Be warm, constructive and insightful. About 600 words.""" + _lang_instruction(language)
-    return _stream_claude(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 5000)
+    return _stream_claude(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 8000)
 
 
 def chat_with_chart(message: str, chart_data: dict, history: list) -> str:
@@ -304,7 +309,7 @@ Ascendant: {asc.get('sign')} {asc.get('degree')}°
 Apply both Parashari AND Bhrigu Samhita frameworks. For time-sensitive questions, always mention the current Jupiter transit position and whether Jupiter is approaching the Bhrigu Bindu."""
 
     messages = history + [{"role": "user", "content": message}]
-    return _call_claude(system, messages, 2000)
+    return _call_claude(system, messages, 4000)
 
 
 def stream_chat(message: str, chart_data: dict, history: list, language: str = 'en', extra_chart: dict = None):
@@ -675,7 +680,7 @@ Requirements:
 - If chart context provided, relate it to the actual chart
 - End with one practical insight or takeaway""" + _lang_instruction(language)
 
-    return _call_claude(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 2000)
+    return _call_claude(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 4000)
 
 
 _DIV_INFO: dict = {
@@ -1041,4 +1046,4 @@ Cover:
 
 Be warm, honest, and constructive. About 500 words.""" + _lang_instruction(language)
 
-    return _call_claude(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 2000)
+    return _call_claude(SYSTEM_INTERPRET, [{"role": "user", "content": msg}], 4000)
