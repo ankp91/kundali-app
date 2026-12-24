@@ -2,6 +2,8 @@
 from fastapi import FastAPI, HTTPException, UploadFile, File, Depends, Request as FastAPIRequest
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from starlette.concurrency import run_in_threadpool
+from upload_guard import ChartCache, RateLimiter
 from pydantic import BaseModel
 from typing import Optional, List
 import os, secrets, time
@@ -172,14 +174,35 @@ def generate_chart(data: BirthInput):
         raise HTTPException(status_code=400, detail=str(e))
 
 
+_chart_cache = ChartCache()
+_upload_limiter = RateLimiter()
+
+
+def _client_ip(request: FastAPIRequest) -> str:
+    # The Vercel proxy forwards the real visitor IP as X-Client-IP; direct callers use Fly's header.
+    return (request.headers.get("x-client-ip")
+            or request.headers.get("fly-client-ip")
+            or (request.client.host if request.client else "unknown"))
+
+
 @app.post("/api/parse-chart")
-async def parse_chart(file: UploadFile = File(...)):
+async def parse_chart(request: FastAPIRequest, file: UploadFile = File(...)):
     content = await file.read()
     if len(content) > 10 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="File too large (max 10MB)")
     mime = file.content_type or "image/jpeg"
+
+    key = _chart_cache.key(content, mime)
+    cached = _chart_cache.get(key)
+    if cached is not None:  # same file seen before: free, instant, identical result
+        return cached
+
+    if not _upload_limiter.allow(_client_ip(request)):
+        raise HTTPException(status_code=429, detail="Too many uploads from your network. Please wait a while and try again, or use \"Generate from birth details\".")
     try:
-        chart = parse_kundali_image(content, mime)
+        # run in a worker thread so a slow vision call never blocks the whole server
+        chart = await run_in_threadpool(parse_kundali_image, content, mime)
+        _chart_cache.put(key, chart)
         return chart
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Could not parse chart: {e}")
