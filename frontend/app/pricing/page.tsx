@@ -51,7 +51,6 @@ const PLANS = {
         'Varshaphal (Solar Return)',
         'Prasna (Horary) charts',
         'Shadbala strength analysis',
-        'Priority support',
       ],
       featuresHi: [
         'असीमित AI विश्लेषण',
@@ -60,7 +59,6 @@ const PLANS = {
         'वर्षफल',
         'प्रश्न कुंडली',
         'षड्बल विश्लेषण',
-        'प्राथमिकता सहायता',
       ],
       highlight: true,
     },
@@ -109,7 +107,6 @@ const PLANS = {
         'Varshaphal (Solar Return)',
         'Prasna (Horary) charts',
         'Shadbala strength analysis',
-        'Priority support',
       ],
       featuresHi: [
         'असीमित AI विश्लेषण',
@@ -118,7 +115,6 @@ const PLANS = {
         'वर्षफल',
         'प्रश्न कुंडली',
         'षड्बल विश्लेषण',
-        'प्राथमिकता सहायता',
       ],
       highlight: true,
       savings: 'Save ₹1,989',
@@ -309,6 +305,13 @@ export default function PricingPage() {
           </div>
         ))}
       </div>
+
+      {/* Purchase terms */}
+      <p className="mt-6 text-center text-xs text-gray-500 max-w-xl mx-auto">
+        {isHi
+          ? 'सभी खरीदारी अंतिम और वापसी-योग्य नहीं हैं (नॉन-रिफंडेबल)। आपका प्लान आपके द्वारा भुगतान की गई अवधि तक सक्रिय रहेगा। इस ऐप में ग्राहक सहायता उपलब्ध नहीं है।'
+          : 'All purchases are final and non-refundable. Your plan stays active for the full period you paid for. Customer support is not provided for this app.'}
+      </p>
 
       {/* Free plan */}
       <div className="mt-8 bg-deepblue-900/40 border border-saffron-700/20 rounded-xl p-6 text-center">
