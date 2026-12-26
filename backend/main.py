@@ -25,7 +25,7 @@ from ai_agent import (
 from firebase_auth import require_auth, optional_auth
 from razorpay_payments import (
     create_subscription, verify_webhook_signature, handle_webhook_event,
-    check_and_increment_usage, get_usage, RAZORPAY_KEY_ID,
+    check_and_increment_usage, check_and_increment_chat, get_usage, RAZORPAY_KEY_ID,
 )
 
 app = FastAPI(title="Kundali API")
@@ -211,13 +211,13 @@ async def parse_chart(request: FastAPIRequest, file: UploadFile = File(...)):
 GOD_EMAILS = {'ankit.purohit2312@gmail.com', 'ankit.purohit@salesforce.com'}
 
 
-def _gate(claims):
+def _gate(claims, chat: bool = False):
     """Check usage limit. Raises 402 if over limit, 401 if not logged in."""
     if not claims:
         raise HTTPException(status_code=401, detail="Please sign in to use AI features.")
     if (claims.get('email') or '').lower() in GOD_EMAILS:
         return
-    allowed, info = check_and_increment_usage(claims["uid"])
+    allowed, info = (check_and_increment_chat if chat else check_and_increment_usage)(claims["uid"])
     if not allowed:
         raise HTTPException(status_code=402, detail=info)
 
@@ -240,7 +240,7 @@ async def placement_interpretation(req: InterpretRequest, claims: dict = Depends
 
 @app.post("/api/chat")
 async def chat(req: ChatMessage, claims: dict = Depends(optional_auth)):
-    _gate(claims)
+    _gate(claims, chat=True)
     return StreamingResponse(
         stream_chat(req.message, req.chart_data, req.history, req.language, req.extra_chart),
         media_type="text/plain; charset=utf-8",

@@ -86,7 +86,7 @@ export default function ChatBot({ chartData }: Props) {
       })
       if (!res.ok) {
         const msg = res.status === 401 ? 'Please sign in again to continue chatting.'
-          : res.status === 402 ? 'You have used your free readings for this month. Upgrade on the Pricing page to continue.'
+          : res.status === 402 ? 'You have used your free chat messages for this month. Upgrade on the Pricing page to keep chatting.'
           : t.chat.error
         setMessages(prev => {
           const updated = [...prev]

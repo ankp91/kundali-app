@@ -204,7 +204,7 @@ export default function PricingPage() {
 
         {/* Free tier note */}
         <p className="text-gray-500 text-sm mt-2">
-          {isHi ? 'निःशुल्क: प्रति माह 2 AI विश्लेषण' : 'Free plan: 2 AI readings/month'}
+          {isHi ? 'निःशुल्क: प्रति माह 5 AI विश्लेषण + 5 चैट संदेश' : 'Free plan: 5 AI readings + 5 chat messages/month'}
         </p>
 
         {/* Billing toggle */}
@@ -317,8 +317,8 @@ export default function PricingPage() {
         </h3>
         <p className="text-gray-400 text-sm mb-3">
           {isHi
-            ? 'बिना किसी भुगतान के शुरू करें — 2 AI विश्लेषण/माह'
-            : 'Start for free — 2 AI readings/month included'}
+            ? 'बिना किसी भुगतान के शुरू करें — 5 AI विश्लेषण + 5 चैट संदेश/माह'
+            : 'Start for free — 5 AI readings + 5 chat messages/month included'}
         </p>
         <a href="/" className="text-saffron-400 hover:text-gold-400 text-sm transition underline underline-offset-2">
           {isHi ? 'मुफ्त में आज़माएं →' : 'Try for free →'}

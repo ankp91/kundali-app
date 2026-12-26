@@ -13,7 +13,8 @@ PLAN_TO_TIER = {
     'plan_TukKRz7YTcgyvv': 'pro',
 }
 
-TIER_LIMITS = {'free': 2, 'basic': 20, 'pro': 999999}
+TIER_LIMITS = {'free': 5, 'basic': 20, 'pro': 999999}
+CHAT_LIMITS = {'free': 5}  # separate monthly chat-message allowance (free tier)
 
 
 def _client():
@@ -55,34 +56,44 @@ def handle_webhook_event(event: str, payload: dict) -> None:
         ref.set({'tier': 'free'}, merge=True)
 
 
-def check_and_increment_usage(uid: str) -> tuple[bool, dict]:
-    """Check usage limit and increment. Returns (allowed, info_dict)."""
+def _read_usage(uid: str):
     ref = _db.collection('users').document(uid)
     snap = ref.get()
     user = snap.to_dict() if snap.exists else {}
-
     tier = user.get('tier', 'free')
-    limit = TIER_LIMITS.get(tier, 2)
-
     month = datetime.now().strftime('%Y-%m')
     usage = user.get('usage', {})
-    current_month = usage.get('month', '')
-    count = usage.get('count', 0) if current_month == month else 0
+    same = usage.get('month', '') == month
+    return ref, tier, month, (usage.get('count', 0) if same else 0), (usage.get('chat_count', 0) if same else 0)
 
+
+def check_and_increment_usage(uid: str) -> tuple[bool, dict]:
+    """Check reading limit and increment. Returns (allowed, info_dict)."""
+    ref, tier, month, count, chat_count = _read_usage(uid)
+    limit = TIER_LIMITS.get(tier, 2)
     if tier != 'pro' and count >= limit:
-        return False, {'tier': tier, 'count': count, 'limit': limit, 'month': month}
+        return False, {'tier': tier, 'count': count, 'limit': limit, 'month': month, 'kind': 'reading'}
+    # write chat_count too so a month rollover never leaves a stale chat counter behind
+    ref.set({'usage': {'month': month, 'count': count + 1, 'chat_count': chat_count}}, merge=True)
+    return True, {'tier': tier, 'count': count + 1, 'limit': limit, 'month': month, 'kind': 'reading'}
 
-    ref.set({'usage': {'month': month, 'count': count + 1}}, merge=True)
-    return True, {'tier': tier, 'count': count + 1, 'limit': limit, 'month': month}
+
+def check_and_increment_chat(uid: str) -> tuple[bool, dict]:
+    """Chat messages have their own monthly allowance on tiers listed in CHAT_LIMITS (free).
+    Other tiers keep counting chat as a normal reading, exactly as before."""
+    ref, tier, month, count, chat_count = _read_usage(uid)
+    if tier not in CHAT_LIMITS:
+        return check_and_increment_usage(uid)
+    limit = CHAT_LIMITS[tier]
+    if chat_count >= limit:
+        return False, {'tier': tier, 'count': chat_count, 'limit': limit, 'month': month, 'kind': 'chat'}
+    ref.set({'usage': {'month': month, 'count': count, 'chat_count': chat_count + 1}}, merge=True)
+    return True, {'tier': tier, 'count': chat_count + 1, 'limit': limit, 'month': month, 'kind': 'chat'}
 
 
 def get_usage(uid: str) -> dict:
-    ref = _db.collection('users').document(uid)
-    snap = ref.get()
-    user = snap.to_dict() if snap.exists else {}
-    tier = user.get('tier', 'free')
-    limit = TIER_LIMITS.get(tier, 2)
-    month = datetime.now().strftime('%Y-%m')
-    usage = user.get('usage', {})
-    count = usage.get('count', 0) if usage.get('month') == month else 0
-    return {'tier': tier, 'usage_count': count, 'limit': limit, 'month': month}
+    _, tier, month, count, chat_count = _read_usage(uid)
+    out = {'tier': tier, 'usage_count': count, 'limit': TIER_LIMITS.get(tier, 2), 'month': month}
+    if tier in CHAT_LIMITS:
+        out.update({'chat_count': chat_count, 'chat_limit': CHAT_LIMITS[tier]})
+    return out
