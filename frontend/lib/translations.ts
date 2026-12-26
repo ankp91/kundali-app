@@ -12,7 +12,7 @@ export const translations = {
       uploadCta: 'Upload chart →',
       back: '← Back',
       features: ['12 Houses', '9 Planets', '27 Nakshatras', 'Vimshottari Dasha'],
-      exploreTitle: 'Explore Aadya',
+      exploreTitle: 'Explore Aadya Astro',
       featureCards: [
         { name: 'Panchang',         desc: 'Daily tithi, nakshatra, choghadiya & kalams' },
         { name: 'Kundali Match',    desc: 'Ashtkoot guna compatibility for marriage' },
@@ -279,7 +279,7 @@ The goal? A sattvic (calm, intelligent, kind) child. The method is 9 months of i
       uploadCta: 'चार्ट अपलोड करें →',
       back: '← वापस',
       features: ['12 भाव', '9 ग्रह', '27 नक्षत्र', 'विंशोत्तरी दशा'],
-      exploreTitle: 'Aadya में क्या है',
+      exploreTitle: 'Aadya Astro में क्या है',
       featureCards: [
         { name: 'पंचांग',          desc: 'दैनिक तिथि, नक्षत्र, चौघड़िया और काल' },
         { name: 'कुंडली मिलान',    desc: 'विवाह के लिए अष्टकूट गुण मिलान' },

@@ -173,7 +173,7 @@ export default function PricingPage() {
       const rzp = new window.Razorpay({
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         subscription_id: sub.id,
-        name: 'Aadya Jyotish',
+        name: 'Aadya Astro',
         description: `${planName} Plan`,
         image: '/logo.png',
         prefill: { email: user.email || '' },

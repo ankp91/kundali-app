@@ -2,7 +2,7 @@ import { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
   appId: 'com.aadya.kundali',
-  appName: 'Aadya',
+  appName: 'Aadya Astro',
   webDir: 'out',
   // Load the live Vercel app — no static export needed
   server: {

@@ -105,8 +105,8 @@ function AuthCompleteContent() {
         <h1 className="text-xl font-bold text-gold-400 mb-2">You're signed in!</h1>
         <p className="text-gray-300/60 text-sm mb-6">
           {sessionId
-            ? 'Your Aadya app is now logged in. You can close this tab.'
-            : `Signed in as ${email}. Open Aadya from your home screen.`}
+            ? 'Your Aadya Astro app is now logged in. You can close this tab.'
+            : `Signed in as ${email}. Open Aadya Astro from your home screen.`}
         </p>
         <p className="text-gray-500 text-xs">
           You can close this browser tab.

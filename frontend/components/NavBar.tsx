@@ -30,7 +30,7 @@ export default function NavBar() {
     <nav className="border-b border-saffron-700/30 bg-deepblue-900/80 backdrop-blur sticky top-0 z-50">
       <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
         {/* Logo */}
-        <a href="/" className="text-gold-400 font-bold text-xl tracking-wide shrink-0">🔱 Aadya</a>
+        <a href="/" className="text-gold-400 font-bold text-lg sm:text-xl tracking-wide shrink-0">🔱 Aadya Astro</a>
 
         {/* Desktop links */}
         <div className="hidden lg:flex items-center gap-x-5 flex-wrap">

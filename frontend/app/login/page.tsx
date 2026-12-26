@@ -83,7 +83,7 @@ function LoginContent() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="text-5xl mb-3">🔱</div>
-          <h1 className="text-2xl font-bold text-gold-400">Sign in to Aadya</h1>
+          <h1 className="text-2xl font-bold text-gold-400">Sign in to Aadya Astro</h1>
         </div>
         <div className="bg-deepblue-900 rounded-2xl p-6 border border-saffron-700/20 text-center">
           <div className="text-4xl mb-4">📬</div>
@@ -119,7 +119,7 @@ function LoginContent() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="text-5xl mb-3">🔱</div>
-          <h1 className="text-2xl font-bold text-gold-400">Sign in to Aadya</h1>
+          <h1 className="text-2xl font-bold text-gold-400">Sign in to Aadya Astro</h1>
           <p className="text-gray-300/60 text-sm mt-1">Your Vedic astrology companion</p>
         </div>
 

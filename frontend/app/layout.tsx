@@ -8,13 +8,13 @@ import NavBar from '@/components/NavBar'
 import InstallPrompt from '@/components/InstallPrompt'
 
 export const metadata: Metadata = {
-  title: 'Aadya — Vedic Birth Chart',
-  description: 'Aadya: Generate, read and learn your Vedic astrology birth chart',
+  title: 'Aadya Astro — Vedic Astrology & Birth Chart',
+  description: 'Aadya Astro: Generate, read and learn your Vedic astrology birth chart',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Aadya',
+    title: 'Aadya Astro',
   },
   icons: {
     icon: '/icons/icon-192.png',

@@ -1,6 +1,6 @@
 {
-  "name": "Aadya — Vedic Astrology",
-  "short_name": "Aadya",
+  "name": "Aadya Astro — Vedic Astrology",
+  "short_name": "Aadya Astro",
   "description": "Generate, read and learn your Vedic astrology birth chart",
   "start_url": "/",
   "display": "standalone",

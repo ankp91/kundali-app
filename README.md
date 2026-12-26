@@ -1,1 +1,1 @@
-# Aadya — Vedic Astrology App
+# Aadya Astro — Vedic Astrology App
